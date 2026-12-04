@@ -50,8 +50,11 @@ class DatabaseService {
 
   Future<int> insertClothing(ClothingItem item) async {
     final db = await database;
-    return db.insert('clothes', item.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace);
+    return db.insert(
+      'clothes',
+      item.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<List<ClothingItem>> getAllClothing() async {
@@ -62,8 +65,12 @@ class DatabaseService {
 
   Future<int> updateClothing(ClothingItem item) async {
     final db = await database;
-    return db.update('clothes', item.toMap(),
-        where: 'id = ?', whereArgs: [item.id]);
+    return db.update(
+      'clothes',
+      item.toMap(),
+      where: 'id = ?',
+      whereArgs: [item.id],
+    );
   }
 
   Future<int> deleteClothing(int id) async {

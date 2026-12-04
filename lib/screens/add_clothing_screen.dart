@@ -29,7 +29,6 @@ class _AddClothingScreenState extends ConsumerState<AddClothingScreen> {
   String _kategori = 'atasan';
   int _formalitas = 3;
   String? _pathFoto;
-  bool _saving = false;
   bool _analyzing = false;
   List<String> _warnaPendukung = [];
   List<String> _gaya = [];
@@ -70,12 +69,20 @@ class _AddClothingScreenState extends ConsumerState<AddClothingScreen> {
 
   Future<void> _pickPhoto(ImageSource source) async {
     if (widget.item != null) {
-      final image = await ImagePicker().pickImage(source: source, imageQuality: 85, maxWidth: 1024);
+      final image = await ImagePicker().pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1024,
+      );
       if (image != null) setState(() => _pathFoto = image.path);
       return;
     }
 
-    final image = await ImagePicker().pickImage(source: source, imageQuality: 85, maxWidth: 1024);
+    final image = await ImagePicker().pickImage(
+      source: source,
+      imageQuality: 85,
+      maxWidth: 1024,
+    );
     if (image == null) return;
 
     setState(() {
@@ -103,8 +110,10 @@ class _AddClothingScreenState extends ConsumerState<AddClothingScreen> {
       });
 
       final directory = await getApplicationDocumentsDirectory();
-      final target = p.join(directory.path,
-          'baju_${DateTime.now().millisecondsSinceEpoch}${p.extension(image.path)}');
+      final target = p.join(
+        directory.path,
+        'baju_${DateTime.now().millisecondsSinceEpoch}${p.extension(image.path)}',
+      );
       await File(image.path).copy(target);
       setState(() {
         _pathFoto = target;
@@ -113,7 +122,11 @@ class _AddClothingScreenState extends ConsumerState<AddClothingScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Analisis selesai. Periksa hasilnya sebelum disimpan.')),
+          const SnackBar(
+            content: Text(
+              'Analisis selesai. Periksa hasilnya sebelum disimpan.',
+            ),
+          ),
         );
       }
     } on GeminiException catch (error) {
@@ -125,7 +138,10 @@ class _AddClothingScreenState extends ConsumerState<AddClothingScreen> {
           title: const Text('Analisis belum berhasil'),
           content: Text(error.message),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Isi manual')),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Isi manual'),
+            ),
             FilledButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
@@ -145,11 +161,12 @@ class _AddClothingScreenState extends ConsumerState<AddClothingScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (_pathFoto == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Pilih atau ambil foto pakaian dulu')));
+        const SnackBar(content: Text('Pilih atau ambil foto pakaian dulu')),
+      );
       return;
     }
 
-    setState(() => _saving = true);
+    setState(() => _analyzing = true);
     final old = widget.item;
     final item = ClothingItem(
       id: old?.id,
@@ -181,7 +198,9 @@ class _AddClothingScreenState extends ConsumerState<AddClothingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.item == null ? 'Tambah Baju' : 'Detail Baju')),
+      appBar: AppBar(
+        title: Text(widget.item == null ? 'Tambah Baju' : 'Detail Baju'),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -193,81 +212,133 @@ class _AddClothingScreenState extends ConsumerState<AddClothingScreen> {
                 borderRadius: BorderRadius.circular(20),
                 child: _pathFoto == null
                     ? Container(
-                        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerHighest,
                         child: const Icon(Icons.checkroom_outlined, size: 72),
                       )
                     : Image.file(File(_pathFoto!), fit: BoxFit.cover),
               ),
             ),
             const SizedBox(height: 12),
-            Row(children: [
-              Expanded(child: OutlinedButton.icon(
-                onPressed: () => _pickPhoto(ImageSource.camera),
-                icon: const Icon(Icons.camera_alt),
-                label: const Text('Kamera'),
-              )),
-              const SizedBox(width: 12),
-              Expanded(child: OutlinedButton.icon(
-                onPressed: () => _pickPhoto(ImageSource.gallery),
-                icon: const Icon(Icons.photo_library),
-                label: const Text('Galeri'),
-              )),
-            ]),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _pickPhoto(ImageSource.camera),
+                    icon: const Icon(Icons.camera_alt),
+                    label: const Text('Kamera'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _pickPhoto(ImageSource.gallery),
+                    icon: const Icon(Icons.photo_library),
+                    label: const Text('Galeri'),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 16),
-            TextFormField(controller: _nama, decoration: const InputDecoration(labelText: 'Nama baju'), validator: (v) => v!.trim().isEmpty ? 'Wajib diisi' : null),
+            TextFormField(
+              controller: _nama,
+              decoration: const InputDecoration(labelText: 'Nama baju'),
+              validator: (v) => v!.trim().isEmpty ? 'Wajib diisi' : null,
+            ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _kategori,
               decoration: const InputDecoration(labelText: 'Kategori'),
-              items: const ['atasan', 'bawahan', 'outer', 'dress', 'sepatu', 'aksesoris']
-                  .map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+              items: const [
+                'atasan',
+                'bawahan',
+                'outer',
+                'dress',
+                'sepatu',
+                'aksesoris',
+              ].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
               onChanged: (v) => setState(() => _kategori = v!),
             ),
             const SizedBox(height: 12),
-            TextFormField(controller: _jenis, decoration: const InputDecoration(labelText: 'Jenis')),
+            TextFormField(
+              controller: _jenis,
+              decoration: const InputDecoration(labelText: 'Jenis'),
+            ),
             const SizedBox(height: 12),
-            TextFormField(controller: _warnaUtama, decoration: const InputDecoration(labelText: 'Warna utama')),
+            TextFormField(
+              controller: _warnaUtama,
+              decoration: const InputDecoration(labelText: 'Warna utama'),
+            ),
             const SizedBox(height: 12),
-            TextFormField(controller: _motif, decoration: const InputDecoration(labelText: 'Motif')),
+            TextFormField(
+              controller: _motif,
+              decoration: const InputDecoration(labelText: 'Motif'),
+            ),
             const SizedBox(height: 12),
-            TextFormField(controller: _bahan, decoration: const InputDecoration(labelText: 'Bahan perkiraan')),
+            TextFormField(
+              controller: _bahan,
+              decoration: const InputDecoration(labelText: 'Bahan perkiraan'),
+            ),
             const SizedBox(height: 12),
             DropdownButtonFormField<int>(
               initialValue: _formalitas,
               decoration: const InputDecoration(labelText: 'Formalitas 1–5'),
               items: List.generate(5, (i) => i + 1)
-                  .map((e) => DropdownMenuItem(value: e, child: Text('$e'))).toList(),
+                  .map((e) => DropdownMenuItem(value: e, child: Text('$e')))
+                  .toList(),
               onChanged: (v) => setState(() => _formalitas = v!),
             ),
             const SizedBox(height: 12),
-            TextFormField(controller: _catatan, maxLines: 3, decoration: const InputDecoration(labelText: 'Catatan')),
+            TextFormField(
+              controller: _catatan,
+              maxLines: 3,
+              decoration: const InputDecoration(labelText: 'Catatan'),
+            ),
             const SizedBox(height: 20),
             FilledButton(
-              onPressed: _saving ? null : _save,
-              child: _saving
-                  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              onPressed: _analyzing ? null : _save,
+              child: _analyzing
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
                   : const Text('Simpan Baju'),
             ),
             if (widget.item != null) ...[
               const SizedBox(height: 10),
               OutlinedButton.icon(
-                onPressed: _saving
+                onPressed: _analyzing
                     ? null
                     : () async {
                         final yakin = await showDialog<bool>(
                           context: context,
                           builder: (dialogContext) => AlertDialog(
                             title: const Text('Hapus baju?'),
-                            content: const Text('Baju ini akan dihapus dari lemari.'),
+                            content: const Text(
+                              'Baju ini akan dihapus dari lemari.',
+                            ),
                             actions: [
-                              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Batal')),
-                              FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Hapus')),
+                              TextButton(
+                                onPressed: () =>
+                                    Navigator.pop(dialogContext, false),
+                                child: const Text('Batal'),
+                              ),
+                              FilledButton(
+                                onPressed: () =>
+                                    Navigator.pop(dialogContext, true),
+                                child: const Text('Hapus'),
+                              ),
                             ],
                           ),
                         );
                         if (yakin == true && widget.item?.id != null) {
-                          await ref.read(clothingProvider.notifier).deleteClothing(widget.item!.id!);
-                          if (mounted) Navigator.pop(context);
+                          await ref
+                              .read(clothingProvider.notifier)
+                              .deleteClothing(widget.item!.id!);
+                          if (!mounted) return;
+                          Navigator.of(context).pop();
                         }
                       },
                 icon: const Icon(Icons.delete_outline),

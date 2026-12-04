@@ -126,18 +126,18 @@ class ClothingItem {
   }
 
   Map<String, Object?> toJsonForGemini() => {
-        'id': id,
-        'nama': nama,
-        'kategori': kategori,
-        'jenis': jenis,
-        'warna_utama': warnaUtama,
-        'warna_pendukung': warnaPendukung,
-        'motif': motif,
-        'bahan_perkiraan': bahanPerkiraan,
-        'gaya': gaya,
-        'formalitas': formalitas,
-        'cocok_cuaca': cocokCuaca,
-        'cocok_acara': cocokAcara,
-        'catatan': catatan,
-      };
+    'id': id,
+    'nama': nama,
+    'kategori': kategori,
+    'jenis': jenis,
+    'warna_utama': warnaUtama,
+    'warna_pendukung': warnaPendukung,
+    'motif': motif,
+    'bahan_perkiraan': bahanPerkiraan,
+    'gaya': gaya,
+    'formalitas': formalitas,
+    'cocok_cuaca': cocokCuaca,
+    'cocok_acara': cocokAcara,
+    'catatan': catatan,
+  };
 }

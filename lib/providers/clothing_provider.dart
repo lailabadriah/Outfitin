@@ -5,7 +5,8 @@ import '../services/database_service.dart';
 
 final clothingProvider =
     NotifierProvider<ClothingNotifier, AsyncValue<List<ClothingItem>>>(
-        ClothingNotifier.new);
+      ClothingNotifier.new,
+    );
 
 class ClothingNotifier extends Notifier<AsyncValue<List<ClothingItem>>> {
   @override
